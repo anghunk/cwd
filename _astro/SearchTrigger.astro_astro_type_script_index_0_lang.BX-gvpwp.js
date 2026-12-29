@@ -1,0 +1,1 @@
+import{t}from"./nav-sidebar-CvAgSvjp.kzIuTGPl.js";t(`[data-search-trigger]`,t=>{let e=navigator.userAgentData?.platform??``;if(e?/mac/i.test(e):/mac|iphone|ipod|ipad/i.test(navigator.userAgent)){t.setAttribute(`aria-keyshortcuts`,`Meta+K`);let e=t.querySelector(`[data-shortcut-key]`);e&&(e.textContent=`⌘`)}return()=>{}});

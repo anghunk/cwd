@@ -17,7 +17,7 @@ image: "https://cwd.js.org/icon.png"
 POST /api/analytics/visit
 ```
 
-前端组件在加载时调用此接口，记录页面访问数据，用于后台访问统计分析。
+Widget 在页面首次可见时上报。服务端每次成功请求都会同时增加页面 PV 和 UTC 当日访问量。Widget 默认对同一页面的访问[去重 30 分钟](https://cwd.js.org/config/views-display)，直接调用接口时不去重。
 
 - 方法：`POST`
 - 路径：`/api/analytics/visit`
@@ -39,13 +39,6 @@ POST /api/analytics/visit
 }
 ```
 
-**请求头**
-
-| 名称           | 必填 | 示例                         |
-| -------------- | ---- | ---------------------------- |
-| `Content-Type` | 是   | `application/json`          |
-| `X-Site-Id`    | 否   | `blog`                       |
-
 字段说明：
 
 | 字段名      | 类型   | 必填 | 说明                                                                 |
@@ -53,12 +46,7 @@ POST /api/analytics/visit
 | `postSlug`  | string | 是   | 文章唯一标识符，`window.location.origin + window.location.pathname`     |
 | `postTitle` | string | 否   | 文章标题，用于后台展示页面名称                                        |
 | `postUrl`   | string | 否   | 文章 URL，用于后台展示页面链接和域名统计                              |
-
-**请求头说明：**
-
-| 名称       | 必填 | 说明                       |
-| ---------- | ---- | -------------------------- |
-| `X-Site-Id` | 否   | 站点 ID，用于多站点数据隔离，默认 `default` |
+| `siteId` | string | 否 | 站点 ID，使用默认站点时省略 |
 
 **成功响应**
 
@@ -66,9 +54,12 @@ POST /api/analytics/visit
 
 ```json
 {
-  "success": true
+  "success": true,
+  "pv": 101
 }
 ```
+
+`pv` 是包含本次访问的页面累计浏览量，可直接用于展示。
 
 **错误响应**
 

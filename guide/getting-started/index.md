@@ -70,7 +70,7 @@ npm install
 
 ## 配置
 
-- [后端配置](/guide/backend-config)
-- [前端配置](/guide/frontend-config)
+- [后端配置](https://cwd.js.org/guide/backend-config)
+- [前端配置](https://cwd.js.org/guide/frontend-config)
 
 Source: https://cwd.js.org/guide/getting-started/index.mdx

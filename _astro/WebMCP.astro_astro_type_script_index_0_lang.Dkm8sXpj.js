@@ -1,0 +1,1 @@
+import{t}from"./nav-sidebar-CvAgSvjp.kzIuTGPl.js";import{o as e}from"./client.Dw1W52TJ.js";t(`meta[name="nimbus-webmcp"]`,t=>{let n=JSON.parse(t.getAttribute(`content`));return e(n)});

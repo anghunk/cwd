@@ -9,7 +9,7 @@ image: "https://cwd.js.org/icon.png"
 
 # 前端配置
 
-**这里仅提供一套开箱即用的方案，如果是个人开发者可以根据 [API 文档](/api/overview) 自行编写前端评论组件。**
+**这里仅提供一套开箱即用的方案，如果是个人开发者可以根据 [API 文档](https://cwd.js.org/api/overview) 自行编写前端评论组件。**
 
 组件源码目录：`/docs-nimbus/widget`
 
@@ -73,11 +73,13 @@ https://cwd.js.org/cwd.js
 | `postSlug`     | `string`                | 否   | `window.location.pathname` | 自定义评论标识符，用于跨路径/多语言聚合  |
 | `lang`         | `string`                | 否   | `auto`                     | 评论组件语言代码，支持 `zh-CN`、`en-US`、`fr` 等，`auto` 表示自动根据浏览器语言选择 |
 | `theme`        | `'light' \| 'dark'`     | 否   | `'light'`                  | 主题模式                                 |
+| `analytics.enabled` | `boolean` | 否 | `true` | 是否上报访问并填充页面浏览量 |
+| `analytics.dedupInterval` | `number` | 否 | `30` | [同一页面去重分钟数](https://cwd.js.org/config/views-display)，0 表示每次计数 |
 | `pageSize`     | `number`                | 否   | `20`                       | 每页显示评论数                           |
 | `customCssUrl` | `string`                | 否   | -                          | 自定义样式表 URL，追加到 Shadow DOM 底部 |
 | `turnstileSiteKey` | `string`             | 否   | 后端配置                   | Cloudflare Turnstile 站点密钥，通常无需手动传入 |
 
-配置后端 `TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY` 后，组件会从 `/api/config/comments` 自动读取站点密钥，并在新评论和回复提交前要求完成人机验证，密钥的申请方式见[人机验证 Turnstile](/guide/turnstile)。
+配置后端 `TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY` 后，组件会从 `/api/config/comments` 自动读取站点密钥，并在新评论和回复提交前要求完成人机验证，密钥的申请方式见[人机验证 Turnstile](https://cwd.js.org/guide/turnstile)。
 
 ### 多语言配置说明
 

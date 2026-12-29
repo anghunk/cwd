@@ -76,6 +76,6 @@ CWD 评论系统支持通过 `siteId` 参数实现多站点数据隔离。当你
 
 ## 注意事项
 
-[为什么设置完 siteId 后，评论区不显示旧的评论数据？](/common-problems#1-为什么设置完-siteid-后评论区不显示旧的评论数据)
+[为什么设置完 siteId 后，评论区不显示旧的评论数据？](https://cwd.js.org/common-problems#1-为什么设置完-siteid-后评论区不显示旧的评论数据)
 
 Source: https://cwd.js.org/config/site-isolation/index.mdx

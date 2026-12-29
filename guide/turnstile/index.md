@@ -84,7 +84,7 @@ npx wrangler secret put TURNSTILE_SECRET_KEY
 
 ### 前端无需额外配置
 
-服务端同时配置站点密钥和私密密钥后，评论组件会从 `/api/config/comments` 自动读取 `turnstileSiteKey`，并在提交新评论和回复前渲染验证码。只有在需要覆盖后端配置时，才需要在前端实例化时传入 `turnstileSiteKey`，参见[前端配置](/guide/frontend-config)。
+服务端同时配置站点密钥和私密密钥后，评论组件会从 `/api/config/comments` 自动读取 `turnstileSiteKey`，并在提交新评论和回复前渲染验证码。只有在需要覆盖后端配置时，才需要在前端实例化时传入 `turnstileSiteKey`，参见[前端配置](https://cwd.js.org/guide/frontend-config)。
 
 ## 本地调试
 

@@ -1,6 +1,6 @@
 # CWD 评论系统文档
 
-基于 Cloudflare Workers 与全球边缘网络的免服务器、极速安全、即插即用评论系统。
+> 基于 Cloudflare Workers 与全球边缘网络的免服务器、极速安全、即插即用评论系统。
 
 Full documentation (discoverable current pages, one document): https://cwd.js.org/llms-full.txt
 

@@ -13,7 +13,7 @@ image: "https://cwd.js.org/icon.png"
 
 配置 `TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY` 后，新评论和回复都必须先通过 Turnstile 人机验证。验证码 token 会由 Worker 调用 Siteverify 接口校验，同时检查固定动作 `comment`；可通过 `TURNSTILE_ALLOWED_HOSTNAMES` 进一步限制 token 的来源域名。只配置站点密钥不会启用验证。
 
-密钥的申请与配置步骤见[人机验证 Turnstile](/guide/turnstile)。
+密钥的申请与配置步骤见[人机验证 Turnstile](https://cwd.js.org/guide/turnstile)。
 
 ### 管理员评论密钥
 

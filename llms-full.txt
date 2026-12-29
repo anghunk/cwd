@@ -28,7 +28,7 @@ Source: https://cwd.js.org/ · Markdown: https://cwd.js.org/index.md
 :::tip[文档更新说明]
 由于开发团队目前只有一个人，在更新功能后文档可能会滞后。如果遇到问题，请先查看文档是否有更新。
 如果文档没有更新或者文档描述与实际有误，请在 GitHub 仓库的 Issues 中及时反馈。
-如果是更改比较重大的功能，我会在[常见问题](/common-problems)中更新。
+如果是更改比较重大的功能，我会在[常见问题](https://cwd.js.org/common-problems)中更新。
 :::
 
 # 管理员 API
@@ -47,11 +47,11 @@ Token 通过登录接口获取，有效期为 48 小时。
 
 ## 接口分类
 
-### [身份认证相关](/api/admin/auth)
+### [身份认证相关](https://cwd.js.org/api/admin/auth)
 
 - **管理员登录** `POST /admin/login` - 获取后续调用其他管理员接口所需的临时 Token
 
-### [评论管理相关](/api/admin/comments)
+### [评论管理相关](https://cwd.js.org/api/admin/comments)
 
 - **获取评论列表** `GET /admin/comments/list` - 获取评论列表，用于后台管理页面展示
 - **更新评论状态** `PUT /admin/comments/status` - 更新评论状态（例如通过 / 拒绝）
@@ -60,7 +60,7 @@ Token 通过登录接口获取，有效期为 48 小时。
 - **加入 IP 黑名单** `POST /admin/comments/block-ip` - 将指定 IP 加入评论黑名单
 - **加入邮箱黑名单** `POST /admin/comments/block-email` - 将指定邮箱加入评论黑名单
 
-### [数据管理相关](/api/admin/data-migration)
+### [数据管理相关](https://cwd.js.org/api/admin/data-migration)
 
 - **导出所有评论数据** `GET /admin/comments/export` - 导出所有评论数据（仅评论）
 - **导入评论数据** `POST /admin/comments/import` - 导入评论数据，支持 Twikoo / Artalk / CWD JSON
@@ -71,22 +71,22 @@ Token 通过登录接口获取，有效期为 48 小时。
 - **全量导出（备份）** `GET /admin/export/backup` - 一次性导出评论 + 配置 + 统计数据
 - **全量导入（恢复）** `POST /admin/import/backup` - 从备份文件恢复全部数据
 
-### [评论设置相关](/api/admin/settings)
+### [评论设置相关](https://cwd.js.org/api/admin/settings)
 
 - **获取评论配置** `GET /admin/settings/comments` - 获取评论配置
 - **更新评论配置** `PUT /admin/settings/comments` - 更新评论配置
 
-### [邮件通知配置相关](/api/admin/email-notify)
+### [邮件通知配置相关](https://cwd.js.org/api/admin/email-notify)
 
 - **获取邮件通知配置** `GET /admin/settings/email-notify` - 获取邮件通知配置
 - **更新邮件通知配置** `PUT /admin/settings/email-notify` - 更新邮件通知配置
 - **测试邮件发送** `POST /admin/settings/email-test` - 测试邮件通知配置是否正确
 
-### [统计数据相关](/api/admin/stats)
+### [统计数据相关](https://cwd.js.org/api/admin/stats)
 
 - **获取评论统计数据** `GET /admin/stats/comments` - 用于管理后台「数据看板」展示评论整体统计
 
-### [访问统计相关](/api/admin/analytics)
+### [访问统计相关](https://cwd.js.org/api/admin/analytics)
 
 - **获取访问统计概览** `GET /admin/analytics/overview` - 用于管理后台「访问统计」页面展示整体访问数据
 - **获取页面访问统计** `GET /admin/analytics/pages` - 用于管理后台「访问统计」页面展示各个页面的访问明细
@@ -96,12 +96,12 @@ Token 通过登录接口获取，有效期为 48 小时。
 - **获取点赞记录列表** `GET /admin/likes/list` - 获取各页面的点赞记录列表，支持按页面或用户筛选
 - **获取点赞统计** `GET /admin/likes/stats` - 获取点赞 Top 页面列表，用于后台展示点赞排行榜
 
-### [功能设置相关](/api/admin/feature-settings)
+### [功能设置相关](https://cwd.js.org/api/admin/feature-settings)
 
 - **获取功能设置** `GET /admin/settings/feature` - 获取功能开关设置（评论点赞、文章点赞）
 - **更新功能设置** `PUT /admin/settings/feature` - 更新功能开关设置
 
-### [S3 备份相关](/api/admin/s3-backup)
+### [S3 备份相关](https://cwd.js.org/api/admin/s3-backup)
 
 - **获取 S3 配置** `GET /admin/settings/s3` - 获取 S3 存储配置信息
 - **更新 S3 配置** `PUT /admin/settings/s3` - 更新 S3 存储配置信息
@@ -2719,7 +2719,7 @@ Source: https://cwd.js.org/api/public/analytics/ · Markdown: https://cwd.js.org
 POST /api/analytics/visit
 ```
 
-前端组件在加载时调用此接口，记录页面访问数据，用于后台访问统计分析。
+Widget 在页面首次可见时上报。服务端每次成功请求都会同时增加页面 PV 和 UTC 当日访问量。Widget 默认对同一页面的访问[去重 30 分钟](https://cwd.js.org/config/views-display)，直接调用接口时不去重。
 
 - 方法：`POST`
 - 路径：`/api/analytics/visit`
@@ -2741,13 +2741,6 @@ POST /api/analytics/visit
 }
 ```
 
-**请求头**
-
-| 名称           | 必填 | 示例                         |
-| -------------- | ---- | ---------------------------- |
-| `Content-Type` | 是   | `application/json`          |
-| `X-Site-Id`    | 否   | `blog`                       |
-
 字段说明：
 
 | 字段名      | 类型   | 必填 | 说明                                                                 |
@@ -2755,12 +2748,7 @@ POST /api/analytics/visit
 | `postSlug`  | string | 是   | 文章唯一标识符，`window.location.origin + window.location.pathname`     |
 | `postTitle` | string | 否   | 文章标题，用于后台展示页面名称                                        |
 | `postUrl`   | string | 否   | 文章 URL，用于后台展示页面链接和域名统计                              |
-
-**请求头说明：**
-
-| 名称       | 必填 | 说明                       |
-| ---------- | ---- | -------------------------- |
-| `X-Site-Id` | 否   | 站点 ID，用于多站点数据隔离，默认 `default` |
+| `siteId` | string | 否 | 站点 ID，使用默认站点时省略 |
 
 **成功响应**
 
@@ -2768,9 +2756,12 @@ POST /api/analytics/visit
 
 ```json
 {
-  "success": true
+  "success": true,
+  "pv": 101
 }
 ```
+
+`pv` 是包含本次访问的页面累计浏览量，可直接用于展示。
 
 **错误响应**
 
@@ -3640,7 +3631,7 @@ Source: https://cwd.js.org/common-problems/ · Markdown: https://cwd.js.org/comm
 :::tip[十分抱歉！]
 由于开发团队目前只有一个人，在更新功能后文档可能会滞后。如果遇到问题，请先查看文档是否有更新。  
 如果文档没有更新或者文档描述与实际有误，请在 GitHub 仓库的 Issues 中及时反馈。  
-如果是更改比较重大的功能，我会在 [常见问题](/common-problems) 中更新。
+如果是更改比较重大的功能，我会在 [常见问题](https://cwd.js.org/common-problems) 中更新。
 :::
 
 ## 1. 为什么设置完 siteId 后，评论区不显示旧的评论数据？
@@ -3731,7 +3722,7 @@ CWD 评论系统支持通过 `siteId` 参数实现多站点数据隔离。当你
 
 ## 注意事项
 
-[为什么设置完 siteId 后，评论区不显示旧的评论数据？](/common-problems#1-为什么设置完-siteid-后评论区不显示旧的评论数据)
+[为什么设置完 siteId 后，评论区不显示旧的评论数据？](https://cwd.js.org/common-problems#1-为什么设置完-siteid-后评论区不显示旧的评论数据)
 
 # 页面浏览量
 
@@ -3746,6 +3737,22 @@ Source: https://cwd.js.org/config/views-display/ · Markdown: https://cwd.js.org
 ---
 
 *最低支持版本：0.1.9*
+
+## 访问统计与去重
+
+Widget 默认开启访问统计和 30 分钟去重，无需添加配置。页面首次可见时，组件会尝试上报访问，即使页面没有放置浏览量标签。
+
+从上一次成功上报起，同一浏览器 30 分钟内刷新或重新打开同一站点的同一篇文章，只计一次。重复访问不会延长这段时间，其他文章独立计数。该指标仍是页面浏览量，不能用来推算独立访客数。
+
+如需修改默认行为，可在初始化参数中设置以下选项。
+
+- `analytics.dedupInterval` 默认为 `30`，单位为分钟。设为 `0` 时，每次加载都计数。
+- `analytics.enabled` 默认为 `true`。设为 `false` 时，组件停止上报和查询 PV，页面上的占位文字保持原样。
+
+- 去重记录保存在浏览器的 `localStorage`，同源标签页共享，按 API 地址和站点 ID 隔离，每组最多保留最近 200 个页面。清除或禁用存储后可能重复计数。
+- 上报成功后直接展示返回的 PV。命中去重或旧后端未返回 PV 时，只有页面包含 `#cwd-page-pv` 才会单独查询。
+
+升级后端时会自动按 UTC 日期、站点和域名合并历史重复行并创建唯一索引。空域名和缺失域名合并计数。导入旧备份时也会先汇总同组记录，再覆盖对应的日统计。
 
 # 后台设置
 
@@ -4078,7 +4085,7 @@ Source: https://cwd.js.org/function/security-settings/ · Markdown: https://cwd.
 
 配置 `TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY` 后，新评论和回复都必须先通过 Turnstile 人机验证。验证码 token 会由 Worker 调用 Siteverify 接口校验，同时检查固定动作 `comment`；可通过 `TURNSTILE_ALLOWED_HOSTNAMES` 进一步限制 token 的来源域名。只配置站点密钥不会启用验证。
 
-密钥的申请与配置步骤见[人机验证 Turnstile](/guide/turnstile)。
+密钥的申请与配置步骤见[人机验证 Turnstile](https://cwd.js.org/guide/turnstile)。
 
 ### 管理员评论密钥
 
@@ -4278,7 +4285,7 @@ npx wrangler secret put TURNSTILE_SECRET_KEY
 
 `TURNSTILE_SITE_KEY` 和可选的 `TURNSTILE_ALLOWED_HOSTNAMES` 可以作为普通 Worker 变量配置。只有同时配置私密密钥和站点密钥时，前端才会显示验证码。服务端在检测到私密密钥后会强制校验 Turnstile token、`action=comment` 和可选的允许域名，因此不要只配置私密密钥，否则前端无法取得站点密钥，评论请求会被拒绝。
 
-密钥的申请和本地调试方式见[人机验证 Turnstile](/guide/turnstile)。
+密钥的申请和本地调试方式见[人机验证 Turnstile](https://cwd.js.org/guide/turnstile)。
 
 
 ## 参考模板
@@ -4340,7 +4347,7 @@ Source: https://cwd.js.org/guide/feedback/ · Markdown: https://cwd.js.org/guide
 
 Source: https://cwd.js.org/guide/frontend-config/ · Markdown: https://cwd.js.org/guide/frontend-config/index.md
 
-**这里仅提供一套开箱即用的方案，如果是个人开发者可以根据 [API 文档](/api/overview) 自行编写前端评论组件。**
+**这里仅提供一套开箱即用的方案，如果是个人开发者可以根据 [API 文档](https://cwd.js.org/api/overview) 自行编写前端评论组件。**
 
 组件源码目录：`/docs-nimbus/widget`
 
@@ -4404,11 +4411,13 @@ https://cwd.js.org/cwd.js
 | `postSlug`     | `string`                | 否   | `window.location.pathname` | 自定义评论标识符，用于跨路径/多语言聚合  |
 | `lang`         | `string`                | 否   | `auto`                     | 评论组件语言代码，支持 `zh-CN`、`en-US`、`fr` 等，`auto` 表示自动根据浏览器语言选择 |
 | `theme`        | `'light' \| 'dark'`     | 否   | `'light'`                  | 主题模式                                 |
+| `analytics.enabled` | `boolean` | 否 | `true` | 是否上报访问并填充页面浏览量 |
+| `analytics.dedupInterval` | `number` | 否 | `30` | [同一页面去重分钟数](https://cwd.js.org/config/views-display)，0 表示每次计数 |
 | `pageSize`     | `number`                | 否   | `20`                       | 每页显示评论数                           |
 | `customCssUrl` | `string`                | 否   | -                          | 自定义样式表 URL，追加到 Shadow DOM 底部 |
 | `turnstileSiteKey` | `string`             | 否   | 后端配置                   | Cloudflare Turnstile 站点密钥，通常无需手动传入 |
 
-配置后端 `TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY` 后，组件会从 `/api/config/comments` 自动读取站点密钥，并在新评论和回复提交前要求完成人机验证，密钥的申请方式见[人机验证 Turnstile](/guide/turnstile)。
+配置后端 `TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY` 后，组件会从 `/api/config/comments` 自动读取站点密钥，并在新评论和回复提交前要求完成人机验证，密钥的申请方式见[人机验证 Turnstile](https://cwd.js.org/guide/turnstile)。
 
 ### 多语言配置说明
 
@@ -4651,8 +4660,8 @@ npm install
 
 ## 配置
 
-- [后端配置](/guide/backend-config)
-- [前端配置](/guide/frontend-config)
+- [后端配置](https://cwd.js.org/guide/backend-config)
+- [前端配置](https://cwd.js.org/guide/frontend-config)
 
 # 人机验证 Turnstile
 
@@ -4733,7 +4742,7 @@ npx wrangler secret put TURNSTILE_SECRET_KEY
 
 ### 前端无需额外配置
 
-服务端同时配置站点密钥和私密密钥后，评论组件会从 `/api/config/comments` 自动读取 `turnstileSiteKey`，并在提交新评论和回复前渲染验证码。只有在需要覆盖后端配置时，才需要在前端实例化时传入 `turnstileSiteKey`，参见[前端配置](/guide/frontend-config)。
+服务端同时配置站点密钥和私密密钥后，评论组件会从 `/api/config/comments` 自动读取 `turnstileSiteKey`，并在提交新评论和回复前渲染验证码。只有在需要覆盖后端配置时，才需要在前端实例化时传入 `turnstileSiteKey`，参见[前端配置](https://cwd.js.org/guide/frontend-config)。
 
 ## 本地调试
 

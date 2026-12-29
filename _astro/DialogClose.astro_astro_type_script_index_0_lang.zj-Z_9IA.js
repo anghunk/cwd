@@ -1,0 +1,1 @@
+import{t}from"./nav-sidebar-CvAgSvjp.kzIuTGPl.js";t(`[data-dialog-close]`,t=>{let e=()=>t.closest(`dialog`)?.close();return t.addEventListener(`click`,e),()=>t.removeEventListener(`click`,e)});
