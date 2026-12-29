@@ -1,6 +1,7 @@
 import { Bindings } from '../bindings';
 
-export async function ensureSchema(env: Bindings) {
+/** 初始化表结构，失败时允许后续请求重试。 */
+export async function ensureSchema(env: Bindings): Promise<boolean> {
 	try {
 		// 1. Check and migrate page_stats
 		const statsInfo = await env.CWD_DB.prepare('PRAGMA table_info(page_stats)').all();
@@ -78,6 +79,27 @@ export async function ensureSchema(env: Bindings) {
             ).run();
         }
 
+		// 旧版本并发首次访问可能产生重复行。仅首次建索引时合并，NULL 和空域名归入同一组。
+		const db = env.CWD_DB;
+		const dailyIndex = await db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'uq_daily_visit'").first();
+		if (!dailyIndex) {
+			await db.batch([
+				db.prepare(
+					`UPDATE page_visit_daily SET count = totals.visits, created_at = totals.first_at, updated_at = totals.last_at
+					 FROM (
+					   SELECT MIN(id) AS keeper, SUM(count) AS visits, MIN(created_at) AS first_at, MAX(updated_at) AS last_at
+					   FROM page_visit_daily GROUP BY date, site_id, COALESCE(domain, '') HAVING COUNT(*) > 1
+					 ) AS totals WHERE id = totals.keeper`
+				),
+				db.prepare(
+					`DELETE FROM page_visit_daily WHERE id NOT IN (
+					   SELECT MIN(id) FROM page_visit_daily GROUP BY date, site_id, COALESCE(domain, '')
+					 )`
+				),
+				db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS uq_daily_visit ON page_visit_daily(date, site_id, COALESCE(domain, ''))"),
+			]);
+		}
+
 		// 3. Check and migrate Likes
 		const likesInfo = await env.CWD_DB.prepare('PRAGMA table_info(Likes)').all();
 		const likesColumns = (likesInfo.results || []) as any[];
@@ -134,11 +156,9 @@ export async function ensureSchema(env: Bindings) {
 		await env.CWD_DB.prepare('CREATE INDEX IF NOT EXISTS idx_likes_site_id ON Likes(site_id)').run();
         // Also ensure Comment index exists (just in case)
         await env.CWD_DB.prepare('CREATE INDEX IF NOT EXISTS idx_site_id ON Comment(site_id)').run();
-
+		return true;
 	} catch (e) {
 		console.error('Database migration failed:', e);
-		// Don't throw, to allow app to start, but log error. 
-        // Or maybe we should throw? If schema is wrong, queries will fail anyway.
-        // For now, log error.
+		return false;
 	}
 }

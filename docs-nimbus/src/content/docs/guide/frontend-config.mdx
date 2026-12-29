@@ -66,6 +66,8 @@ https://cwd.js.org/cwd.js
 | `postSlug`     | `string`                | 否   | `window.location.pathname` | 自定义评论标识符，用于跨路径/多语言聚合  |
 | `lang`         | `string`                | 否   | `auto`                     | 评论组件语言代码，支持 `zh-CN`、`en-US`、`fr` 等，`auto` 表示自动根据浏览器语言选择 |
 | `theme`        | `'light' \| 'dark'`     | 否   | `'light'`                  | 主题模式                                 |
+| `analytics.enabled` | `boolean` | 否 | `true` | 是否上报访问并填充页面浏览量 |
+| `analytics.dedupInterval` | `number` | 否 | `30` | [同一页面去重分钟数](/config/views-display)，0 表示每次计数 |
 | `pageSize`     | `number`                | 否   | `20`                       | 每页显示评论数                           |
 | `customCssUrl` | `string`                | 否   | -                          | 自定义样式表 URL，追加到 Shadow DOM 底部 |
 | `turnstileSiteKey` | `string`             | 否   | 后端配置                   | Cloudflare Turnstile 站点密钥，通常无需手动传入 |

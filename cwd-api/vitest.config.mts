@@ -4,6 +4,7 @@ export default defineWorkersConfig({
 	test: {
 		poolOptions: {
 			workers: {
+				miniflare: { d1Databases: ['CWD_DB'] },
 				wrangler: { configPath: './wrangler.jsonc' },
 			},
 		},

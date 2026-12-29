@@ -44,7 +44,7 @@ import { ensureSchema } from './utils/dbMigration';
 const app = new Hono<{ Bindings: Bindings }>();
 const VERSION = `${packageJson.version}`;
 
-let MIGRATION_CHECKED = false;
+let retrySchemaAfter = 0;
 
 const COMMENT_ADMIN_EMAIL_KEY = 'comment_admin_email';
 const COMMENT_ADMIN_BADGE_KEY = 'comment_admin_badge';
@@ -232,9 +232,8 @@ async function saveCommentSettings(
 }
 
 app.use('*', async (c, next) => {
-	if (!MIGRATION_CHECKED) {
-		await ensureSchema(c.env);
-		MIGRATION_CHECKED = true;
+	if (Date.now() >= retrySchemaAfter) {
+		retrySchemaAfter = (await ensureSchema(c.env)) ? Infinity : Date.now() + 30_000;
 	}
 	console.log('Request:start', {
 		method: c.req.method,

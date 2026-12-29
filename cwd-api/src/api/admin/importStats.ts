@@ -56,18 +56,37 @@ export const saveStatsData = async (env: Bindings, data: any) => {
 	}
 
 	if (Array.isArray(data.page_visit_daily)) {
+		// 旧备份同一天可能有多条记录。先按唯一索引归并，重复导入时覆盖汇总值。
+		const daily = new Map<string, {
+			id?: number;
+			date: string;
+			domain: string | null;
+			site_id: string;
+			count: number;
+			created_at: number;
+			updated_at: number;
+		}>();
 		for (const item of data.page_visit_daily) {
-			const fields = ['date', 'domain', 'count', 'created_at', 'updated_at', 'site_id'];
-			const values = [item.date, item.domain, item.count, item.created_at, item.updated_at, item.site_id || ""];
-			if (item.id) {
-				fields.unshift('id');
-				values.unshift(item.id);
+			const site = item.site_id || '';
+			const domain = item.domain || null;
+			const key = JSON.stringify([item.date, site, domain]);
+			const row = daily.get(key);
+			if (row) {
+				row.count += Number(item.count);
+				row.created_at = Math.min(row.created_at, item.created_at);
+				row.updated_at = Math.max(row.updated_at, item.updated_at);
+			} else {
+				daily.set(key, { ...item, site_id: site, domain, count: Number(item.count) });
 			}
-			const placeholders = fields.map(() => '?').join(', ');
+		}
+		for (const row of daily.values()) {
 			stmts.push(
 				env.CWD_DB.prepare(
-					`INSERT OR REPLACE INTO page_visit_daily (${fields.join(', ')}) VALUES (${placeholders})`
-				).bind(...values)
+					`INSERT INTO page_visit_daily (id, date, domain, count, created_at, updated_at, site_id)
+					 VALUES (CASE WHEN EXISTS (SELECT 1 FROM page_visit_daily WHERE id = ?) THEN NULL ELSE ? END, ?, ?, ?, ?, ?, ?)
+					 ON CONFLICT(date, site_id, COALESCE(domain, '')) DO UPDATE SET
+					   count = excluded.count, created_at = excluded.created_at, updated_at = excluded.updated_at`
+				).bind(row.id || null, row.id || null, row.date, row.domain, row.count, row.created_at, row.updated_at, row.site_id)
 			);
 		}
 	}

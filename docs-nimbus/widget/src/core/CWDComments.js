@@ -270,13 +270,7 @@ export class CWDComments {
 				this.store.loadComments();
 			}
 
-			if (this.api && typeof this.api.trackVisit === 'function') {
-				this.api.trackVisit();
-			}
-
-			if (this.api && typeof this.api.getPagePv === 'function') {
-				this._fetchAndFillPv();
-			}
+			this._scheduleVisit();
 
 			if (this.api && typeof this.api.getLikeStatus === 'function') {
 				try {
@@ -300,6 +294,7 @@ export class CWDComments {
 	 * 卸载组件
 	 */
 	unmount() {
+		this._visitController?.abort();
 		if (!this._mounted) {
 			return;
 		}
@@ -682,13 +677,13 @@ export class CWDComments {
 			this.commentList?.setProps({ turnstileTheme: newConfig.theme });
 		}
 
-		const shouldReload =
+		const pageChanged =
 			this.config.apiBaseUrl !== prevConfig.apiBaseUrl ||
-			this.config.pageSize !== prevConfig.pageSize ||
+			this.config.postUrl !== prevConfig.postUrl ||
 			this.config.postSlug !== prevConfig.postSlug ||
 			this.config.siteId !== prevConfig.siteId;
 
-		if (shouldReload) {
+		if (pageChanged || this.config.pageSize !== prevConfig.pageSize) {
 			const api = createApiClient(this.config);
 			this.api = api;
 
@@ -703,6 +698,9 @@ export class CWDComments {
 			});
 
 			this.store.loadComments();
+		}
+		if (this._mounted && this.api && (pageChanged || prevConfig.analytics?.enabled !== this.config.analytics?.enabled)) {
+			this._scheduleVisit();
 		}
 		this._applyCustomCss();
 	}
@@ -865,27 +863,33 @@ export class CWDComments {
 		return { ...this.config };
 	}
 
-	/**
-	 * 获取并填充页面访问量
-	 * @private
-	 */
-	async _fetchAndFillPv() {
-		try {
-			// 查找固定 ID 的容器
-			const container = typeof document !== 'undefined'
-				? document.querySelector('#cwd-page-pv')
-				: null;
-
-			if (!container) {
-				return;  // 容器不存在则静默跳过
+	/** 隐藏标签页首次可见时才统计，切换页面或卸载后丢弃旧结果。 */
+	_scheduleVisit() {
+		this._visitController?.abort();
+		if (this.config.analytics?.enabled === false || typeof document === 'undefined') return;
+		this._visitController = new AbortController();
+		const { signal } = this._visitController;
+		const api = this.api;
+		const report = async () => {
+			if (document.hidden) return;
+			document.removeEventListener('visibilitychange', report);
+			const result = await api.trackVisit();
+			if (signal.aborted) return;
+			const container = document.querySelector('#cwd-page-pv');
+			if (!container) return;
+			try {
+				const pv = typeof result?.pv === 'number' ? result.pv : (await api.getPagePv()).pv;
+				if (signal.aborted || typeof pv !== 'number') return;
+				this._pvElement = container;
+				this._updatePvDisplay(pv);
+			} catch {
+				// 查询失败不影响评论。
 			}
-
-			this._pvElement = container;
-			const result = await this.api.getPagePv();
-			const pv = result && typeof result.pv === 'number' ? result.pv : 0;
-			this._updatePvDisplay(pv);
-		} catch (e) {
-			// 静默失败，不影响主功能
+		};
+		if (document.hidden) {
+			document.addEventListener('visibilitychange', report, { signal });
+		} else {
+			report();
 		}
 	}
 

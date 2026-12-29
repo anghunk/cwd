@@ -42,71 +42,29 @@ export const trackVisit = async (c: Context<{ Bindings: Bindings }>) => {
 			return c.json({ message: 'postSlug is required' }, 400);
 		}
 
-		const nowDate = new Date();
-		const nowTs = nowDate.getTime();
-		const nowIso = nowDate.toISOString();
-		const today = nowIso.slice(0, 10);
+		const now = Date.now();
+		const today = new Date(now).toISOString().slice(0, 10);
+		const domain = extractDomain(rawPostUrl) || extractDomain(postSlug);
 
-		const domain =
-			extractDomain(rawPostUrl) ||
-			extractDomain(postSlug) ||
-			null;
+		const db = c.env.CWD_DB;
+		const [page] = await db.batch<{ pv: number }>([
+			db.prepare(
+				`INSERT INTO page_stats (site_id, post_slug, post_title, post_url, pv, last_visit_at, created_at, updated_at)
+				 VALUES (?, ?, ?, ?, 1, ?, ?, ?)
+				 ON CONFLICT(site_id, post_slug) DO UPDATE SET
+				   pv = pv + 1, last_visit_at = excluded.last_visit_at, updated_at = excluded.updated_at,
+				   post_title = excluded.post_title, post_url = excluded.post_url
+				 RETURNING pv`
+			).bind(rawSiteId, postSlug, rawPostTitle || null, rawPostUrl || null, now, now, now),
+			db.prepare(
+				`INSERT INTO page_visit_daily (date, site_id, domain, count, created_at, updated_at)
+				 VALUES (?, ?, ?, 1, ?, ?)
+				 ON CONFLICT(date, site_id, COALESCE(domain, '')) DO UPDATE SET
+				   count = count + 1, updated_at = excluded.updated_at`
+			).bind(today, rawSiteId, domain, now, now),
+		]);
 
-		await c.env.CWD_DB.prepare(
-			`INSERT INTO page_stats (site_id, post_slug, post_title, post_url, pv, last_visit_at, created_at, updated_at) 
-			 VALUES (?, ?, ?, ?, 1, ?, ?, ?)
-			 ON CONFLICT(site_id, post_slug) DO UPDATE SET 
-			 pv = pv + 1, 
-			 last_visit_at = ?, 
-			 updated_at = ?, 
-			 post_title = excluded.post_title, 
-			 post_url = excluded.post_url`
-		)
-			.bind(
-				rawSiteId,
-				postSlug,
-				rawPostTitle || null,
-				rawPostUrl || null,
-				nowTs,
-				nowTs,
-				nowTs,
-				nowTs,
-				nowTs
-			)
-			.run();
-
-		// Update page_visit_daily
-		// We try to find a row for (date, site_id, domain)
-		let dailySql = 'SELECT id, count FROM page_visit_daily WHERE date = ? AND site_id = ?';
-		const params: any[] = [today, rawSiteId];
-
-		if (domain) {
-			dailySql += ' AND domain = ?';
-			params.push(domain);
-		} else {
-			dailySql += ' AND domain IS NULL';
-		}
-
-		const dailyRow = await c.env.CWD_DB.prepare(dailySql)
-			.bind(...params)
-			.first<{ id: number; count: number }>();
-
-		if (!dailyRow) {
-			await c.env.CWD_DB.prepare(
-				'INSERT INTO page_visit_daily (date, site_id, domain, count, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?)'
-			)
-				.bind(today, rawSiteId, domain, nowTs, nowTs)
-				.run();
-		} else {
-			const newCount = (dailyRow.count || 0) + 1;
-			await c.env.CWD_DB.prepare(
-				'UPDATE page_visit_daily SET count = ?, updated_at = ? WHERE id = ?'
-			)
-				.bind(newCount, nowTs, dailyRow.id)
-				.run();
-		}
-
-		return c.json({ success: true });
+		return c.json({ success: true, pv: page.results[0].pv });
 	} catch (e: any) {
 		return c.json({ message: e.message || '记录访问数据失败' }, 500);
 	}

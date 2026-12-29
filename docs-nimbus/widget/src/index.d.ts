@@ -13,6 +13,14 @@ export interface CWDCommentsConfig {
    * Site ID for multi-site support
    */
   siteId?: string;
+
+  /** Browser-side page visit tracking. */
+  analytics?: {
+    /** Report visits and fill #cwd-page-pv. Defaults to true. */
+    enabled?: boolean;
+    /** Minutes to suppress repeat visits per page. Defaults to 30. Set to 0 to count every visit. */
+    dedupInterval?: number;
+  };
   
   /**
    * Current post slug (defaults to window.location.pathname)

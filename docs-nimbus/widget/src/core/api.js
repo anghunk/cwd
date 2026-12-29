@@ -125,26 +125,65 @@ export function createApiClient(config) {
         return response.json();
     }
 
-    async function trackVisit() {
-        try {
-            const body = {
-                postSlug: config.postUrl || config.postSlug,
-                postTitle: config.postTitle,
-                postUrl: config.postUrl
-            };
-            if (config.siteId) {
-                body.siteId = config.siteId;
-            }
-            await fetch(`${baseUrl}/api/analytics/visit`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(body)
-            });
-        } catch (e) {
-        }
-    }
+	/** 上报成功后才记录去重时间。旧 API 没有返回 PV 时由展示端回退到查询接口。 */
+	async function trackVisit() {
+		if (config.analytics?.enabled === false) return;
+		const body = {
+			postSlug: config.postUrl || config.postSlug,
+			postTitle: config.postTitle,
+			postUrl: config.postUrl,
+			siteId: config.siteId || undefined,
+		};
+		const minutes = config.analytics?.dedupInterval ?? 30;
+		const interval = Number.isFinite(minutes) && minutes > 0 ? minutes * 60000 : 0;
+		const key = 'cwd_visits:' + JSON.stringify([baseUrl, body.siteId]);
+		const page = body.postSlug;
+
+		function recentVisits() {
+			try {
+				const entries = JSON.parse(localStorage.getItem(key) || '[]');
+				const now = Date.now();
+				return entries.filter(([slug, time]) => typeof slug === 'string' && Number.isFinite(time) && time <= now && now - time < interval);
+			} catch {
+				return [];
+			}
+		}
+
+		async function report() {
+			if (interval && recentVisits().some(([slug]) => slug === page)) return;
+			try {
+				const response = await fetch(`${baseUrl}/api/analytics/visit`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(body),
+				});
+				if (!response.ok) return;
+				const result = await response.json();
+				if (!result?.success) return;
+				if (interval) {
+					try {
+						const visits = recentVisits().slice(-199);
+						visits.push([page, Date.now()]);
+						localStorage.setItem(key, JSON.stringify(visits));
+					} catch {
+						// 存储被禁用或空间不足时仍可使用本次返回的 PV。
+					}
+				}
+				return result;
+			} catch {
+				// 统计失败不影响评论。
+			}
+		}
+
+		if (interval && typeof navigator !== 'undefined' && navigator.locks) {
+			try {
+				return await navigator.locks.request(JSON.stringify([key, page]), report);
+			} catch {
+				// 受限环境下直接使用存储检查。
+			}
+		}
+		return report();
+	}
 
     async function getLikeStatus() {
         const params = new URLSearchParams({
